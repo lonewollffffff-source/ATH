@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Search, MapPin, UtensilsCrossed, BedDouble, Coffee, PartyPopper, Compass, Building2, Sparkles } from "lucide-react";
+import { ArrowUpRight, Search, MapPin, UtensilsCrossed, BedDouble, PartyPopper, Compass, Building2 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Business } from "@/lib/types";
 
@@ -35,7 +35,6 @@ const menuItems = [
 export default async function HomePage() {
   const { categories, places } = await getData();
   const parents = categories.filter(c => !c.parent_id);
-  const childCategories = categories.filter(c => c.parent_id);
   const categoryFor = (name: string) => categories.find(c => c.name.toLowerCase() === name.toLowerCase());
   return <main className="ath-home">
     <div className="topline"><span>AN INDEPENDENT VIEW OF INDIAN HOSPITALITY</span><span className="topline-right">PLACES · PERSPECTIVES · INDUSTRY</span></div>
