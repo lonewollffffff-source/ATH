@@ -17,3 +17,7 @@
 .article-meta{display:flex;flex-wrap:wrap;gap:18px;padding:16px 0;border-block:1px solid var(--line)}
 .article-body{white-space:pre-wrap;font:15px/2 'DM Sans',Arial,sans-serif;color:#55534e;padding:36px 0 44px;overflow-wrap:anywhere}
 @media(max-width:760px){.journal-grid{grid-template-columns:1fr}.article-detail{padding:65px 6%}.article-dek{font-size:18px}}
+
+.place{display:block;min-width:0}
+.place-open{display:inline-flex;align-items:center;gap:7px;margin-top:7px;font-size:10px;color:var(--accent)}
+.place:hover h3{color:var(--accent)}
