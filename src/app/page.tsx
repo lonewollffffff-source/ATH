@@ -1,38 +1,35 @@
 import Link from "next/link";
-
-export const dynamic = "force-dynamic";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Search, MapPin } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Business, Category } from "@/lib/types";
-
+export const dynamic = "force-dynamic";
 async function getData() {
-  if (!supabase) return { categories: [] as Category[], places: [] as Business[] };
-  try {
-    const [cats, businesses] = await Promise.all([
-      supabase.from("categories").select("id,name,slug").eq("is_active", true).is("parent_id", null).order("name").limit(8),
-      supabase.from("businesses").select("id,name,slug,short_description").eq("status", "approved").order("name").limit(4),
-    ]);
-    return {
-      categories: (cats.error ? [] : cats.data ?? []) as Category[],
-      places: (businesses.error ? [] : businesses.data ?? []) as Business[],
-    };
-  } catch {
-    return { categories: [] as Category[], places: [] as Business[] };
-  }
+ if (!supabase) return {categories:[] as Category[],places:[] as Business[]};
+ try {
+  const [cats,businesses]=await Promise.all([
+   supabase.from("categories").select("id,name,slug").eq("is_active",true).is("parent_id",null).order("name").limit(8),
+   supabase.from("businesses").select("id,name,slug,short_description").eq("status","approved").order("name").limit(4)
+  ]);
+  return {categories:(cats.error?[]:cats.data??[]) as Category[],places:(businesses.error?[]:businesses.data??[]) as Business[]};
+ } catch {return {categories:[] as Category[],places:[] as Business[]};}
 }
-const features = [{n:"01",t:"Places worth knowing",d:"Hotels, restaurants, stays and destinations"},{n:"02",t:"The hospitality edit",d:"Ideas, people, design and culture"},{n:"03",t:"Inside the industry",d:"Perspectives shaping what comes next"}];
-export default async function HomePage() {
- const {categories,places}=await getData();
- const fallback=["Hotels & stays","Restaurants","Cafés & bakeries","Experiences"];
+const stories=[
+ {n:"01",tag:"STAYS & DESTINATIONS",title:"Places worth the journey",desc:"A closer look at stays, tables and experiences with a story to tell.",img:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1100&q=85",alt:"Hotel courtyard"},
+ {n:"02",tag:"FOOD & DRINK",title:"The art of the table",desc:"Restaurants, cafés and the people shaping how India eats.",img:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=85",alt:"Restaurant dining table"},
+ {n:"03",tag:"DESIGN & CULTURE",title:"Designing the experience",desc:"Spaces, service and ideas moving hospitality forward.",img:"https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1100&q=85",alt:"Contemporary architecture"}
+];
+export default async function HomePage(){
+ const {categories,places}=await getData(); const fallback=["Hotels & stays","Restaurants","Cafés & bakeries","Experiences"];
  const shown=categories.length?categories:fallback.map((name,i)=>({id:String(i),name,slug:""}));
- return <main>
-  <div className="topline">AN INDIA-FIRST VIEW OF HOSPITALITY <i>·</i> PLACES, PERSPECTIVES & INDUSTRY</div>
-  <header className="header"><Link className="logo" href="/">ath<span>.</span></Link><nav><a href="#discover">Discover</a><Link href="/journal">Journal</Link><a href="#about">About ATH</a></nav><Link className="header-cta" href="#discover">Explore ATH <ArrowUpRight size={15}/></Link></header>
-  <section className="hero"><div className="hero-copy"><p className="eyebrow">A NEW PERSPECTIVE ON HOSPITALITY</p><h1>Not just where<br/>to go. <em>What’s next.</em></h1><p className="lead">A considered guide to the places, people and ideas shaping hospitality across India.</p><a className="dark-button" href="#discover">Discover hospitality <ArrowUpRight size={16}/></a></div><div className="hero-art" aria-label="Abstract architectural study of a light-filled hospitality space"><div className="sun"/><div className="architecture"/><div className="arch"/><div className="shade"/><div className="art-label">THE ART OF ARRIVING <span>01 / 04</span></div></div><div className="hero-foot"><span>01</span><span>INDIA, IN FOCUS</span><span>EST. 2026</span></div></section>
-  <section className="intro" id="about"><p>HOSPITALITY, SEEN DIFFERENTLY.</p><div>From independent hideaways to the people reimagining the industry — ATH brings the wider hospitality landscape into focus.</div></section>
-  <section className="section" id="discover"><div className="section-title"><div><p className="eyebrow">FIND YOUR NEXT PLACE</p><h2>Explore <em>hospitality.</em></h2></div><small>A growing directory<br/>of places across India</small></div><form className="search" action="/search"><Search size={18}/><input name="q" placeholder="Search hotels, restaurants, destinations..." aria-label="Search hospitality"/><button>Search <ArrowUpRight size={15}/></button></form><div className="categories">{shown.map((c,i)=><a className="category" href={c.slug?"/category/"+c.slug:"/search"} key={c.id}><small>0{i+1}</small><strong>{c.name}</strong><ArrowUpRight size={17}/></a>)}</div></section>
-  <section className="section directory"><div className="section-title"><div><p className="eyebrow">THE ATH DIRECTORY</p><h2>Places, with <em>purpose.</em></h2></div><small>Only approved listings<br/>are shown here</small></div>{places.length?<div className="place-grid">{places.map(p=><Link className="place" href={"/place/"+p.slug} key={p.id}><div className="place-image">ATH DIRECTORY</div><h3>{p.name}</h3><p>{p.short_description||"A place in the ATH directory."}</p><span className="place-open">View listing <ArrowUpRight size={14}/></span></Link>)}</div>:<div className="empty"><span>—</span><h3>The directory is taking shape.</h3><p>We’re building a considered collection of hospitality places. Verified listings will appear here as they’re approved.</p></div>}{!isSupabaseConfigured&&<p className="config-note">Connect the public Supabase project settings to display approved directory data.</p>}</section>
-  <section className="journal" id="journal"><div><p className="eyebrow">BEYOND THE DESTINATION</p><h2>More than a place.<br/><em>A point of view.</em></h2></div><div className="feature-list">{features.map(f=><Link className="feature" href="/journal" key={f.n}><span>{f.n}</span><div><h3>{f.t}</h3><p>{f.d}</p></div><ArrowUpRight size={19}/></Link>)}</div></section>
-  <footer><Link className="logo" href="/">ath<span>.</span></Link><p>Not just where to go. What’s shaping hospitality.</p><div><a href="https://www.instagram.com/allthingshospitalityindia/" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a><span>© 2026 ATH</span></div></footer>
+ return <main className="ath-home">
+ <div className="topline"><span>AN INDEPENDENT VIEW OF INDIAN HOSPITALITY</span><span className="topline-right">PLACES · PERSPECTIVES · INDUSTRY</span></div>
+ <header className="header"><Link className="logo" href="/" aria-label="ATH home">ath<span>.</span></Link><nav aria-label="Main navigation"><a href="#discover">Discover</a><Link href="/journal">Journal</Link><a href="#about">About</a></nav><Link className="header-cta" href="/search">Explore the directory <ArrowUpRight size={15}/></Link></header>
+ <section className="hero"><div className="hero-image" role="img" aria-label="Sunlit contemporary hospitality interior"><div className="hero-image-shade"/><div className="hero-image-caption"><span>THE HOSPITALITY EDIT</span><span>INDIA · 2026</span></div></div><div className="hero-copy"><p className="eyebrow">A NEW PERSPECTIVE ON HOSPITALITY</p><h1>Not just where<br/>to go. <em>What moves<br/>you.</em></h1><p className="lead">A considered guide to the places, people and ideas shaping hospitality across India.</p><div className="hero-actions"><Link className="dark-button" href="/search">Discover places <ArrowUpRight size={16}/></Link><Link className="text-link" href="/journal">Read the journal <ArrowUpRight size={15}/></Link></div><div className="hero-note"><span>01 / THE INDIA EDIT</span><span>AN OPENING CHAPTER</span></div></div></section>
+ <section className="manifesto" id="about"><p className="eyebrow">HOSPITALITY, SEEN DIFFERENTLY</p><div><span>Good hospitality stays with you.</span> We bring together the places, perspectives and people that make it matter — from independent addresses to the ideas shaping the industry.</div><span className="manifesto-mark">ATH / 01</span></section>
+ <section className="section discover-section" id="discover"><div className="section-heading"><div><p className="eyebrow">FIND YOUR NEXT PLACE</p><h2>Explore <em>hospitality.</em></h2></div><p className="section-aside">A growing directory<br/>of places across India</p></div><form className="search" action="/search"><Search size={18}/><input name="q" placeholder="Try a city, a stay, a table..." aria-label="Search hospitality"/><button type="submit">Search <ArrowUpRight size={15}/></button></form><div className="categories">{shown.map((c,i)=><Link className="category" href={c.slug?"/category/"+c.slug:"/search"} key={c.id}><span className="category-number">0{i+1}</span><strong>{c.name}</strong><ArrowUpRight size={17}/></Link>)}</div></section>
+ <section className="editorial-section"><div className="section-heading editorial-heading"><div><p className="eyebrow">A WIDER VIEW</p><h2>More than a <em>listing.</em></h2></div><Link className="text-link light-link" href="/journal">Explore the journal <ArrowUpRight size={15}/></Link></div><div className="editorial-grid">{stories.map(s=><article className="editorial-card" key={s.n}><Link href="/journal" className="editorial-image-link"><img src={s.img} alt={s.alt} loading="lazy"/><span className="image-arrow"><ArrowUpRight size={18}/></span></Link><div className="editorial-meta"><span>{s.tag}</span><span>{s.n}</span></div><h3><Link href="/journal">{s.title}</Link></h3><p>{s.desc}</p></article>)}</div></section>
+ <section className="section directory-section"><div className="section-heading"><div><p className="eyebrow">THE ATH DIRECTORY</p><h2>Places, with <em>purpose.</em></h2></div><Link className="text-link" href="/search">View directory <ArrowUpRight size={15}/></Link></div>{places.length?<div className="place-grid">{places.map(p=><Link className="place" href={"/place/"+p.slug} key={p.id}><div className="place-image"><MapPin size={17}/><span>ATH DIRECTORY</span></div><h3>{p.name}</h3><p>{p.short_description||"A place in the ATH directory."}</p><span className="place-open">View listing <ArrowUpRight size={14}/></span></Link>)}</div>:<div className="directory-empty"><span className="empty-index">ATH / DIRECTORY</span><div><h3>The collection is taking shape.</h3><p>We publish listings when their details have been reviewed. No filler, no invented places — just useful information, carefully gathered.</p></div><Link href="/search">Search the directory <ArrowUpRight size={15}/></Link></div>}{!isSupabaseConfigured&&<p className="config-note">Directory data will appear when the public Supabase connection is configured.</p>}</section>
+ <section className="journal-band"><div className="journal-band-copy"><p className="eyebrow">THE ATH JOURNAL</p><h2>Stories behind<br/>the <em>stay.</em></h2><p>Notes on places, food, design and the people making hospitality what it is — and what it could become.</p><Link className="light-button" href="/journal">Enter the journal <ArrowUpRight size={16}/></Link></div><div className="journal-band-image" role="img" aria-label="Warm restaurant interior at dusk"><span>PLACES. PEOPLE. POINTS OF VIEW.</span></div></section>
+ <footer className="footer"><div className="footer-main"><Link className="logo" href="/">ath<span>.</span></Link><p>Not just where to go.<br/>What’s shaping hospitality.</p><div className="footer-links"><Link href="/search">Directory</Link><Link href="/journal">Journal</Link><a href="https://www.instagram.com/allthingshospitalityindia/" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a></div></div><div className="footer-bottom"><span>AN INDIA-FIRST VIEW OF HOSPITALITY</span><span>© 2026 ATH</span></div></footer>
  </main>;
 }
