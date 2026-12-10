@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://allthingshospitality.in"),
   title: {
     default: "ATH — All Things Hospitality",
     template: "%s | ATH — All Things Hospitality",
