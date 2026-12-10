@@ -1,25 +1,31 @@
 # ATH — All Things Hospitality
 
-An editorial-style Next.js starter for an India-first hospitality discovery platform.
+An India-first hospitality discovery and editorial platform, built with Next.js, TypeScript and Supabase.
 
 ## Run locally
 
 1. Install Node.js 20 or later.
-2. In this folder run `npm install`.
+2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Add your Supabase project URL and public anon/publishable key.
+4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` using the public project URL and anon/publishable key from Supabase.
 5. Run `npm run dev` and open http://localhost:3000.
 
-## Important database notes
+Never place a Supabase service-role key in a browser variable or commit secrets to GitHub.
 
-The homepage expects:
-- `categories`: `id`, `name`, `slug`, `is_active`, `parent_id`
-- `businesses`: `id`, `name`, `slug`, `status`
+## Current implementation
 
-These are assumptions based on the planned ATH schema and must be checked against the live Supabase project before deployment. Only approved listings are queried. The starter does not seed fictional businesses, ratings, photos, or contact details.
+- Responsive editorial-style ATH homepage.
+- Category discovery links and directory search by approved business name.
+- Basic approved listing detail route.
+- Optional Supabase connection with honest empty states when not configured.
+- No invented properties, ratings, images, prices, contact details or availability.
 
-Never put a Supabase service-role key in browser environment variables or commit secrets to GitHub. Use only the public anon/publishable key in `NEXT_PUBLIC_` variables.
+## Data assumptions
 
-## Current scope
+The homepage reads active top-level rows from `categories` and approved rows from `businesses`. The current listing routes query `businesses` by `slug` and `status`. Confirm these fields against the live Supabase schema before deployment. Only approved records should be publicly readable through database RLS.
 
-This is a starter foundation, not a finished production platform. Search, maps, individual listing pages, ATH AI, admin workflows, editorial CMS, and full QA/security review remain to be implemented.
+## Not yet implemented
+
+Map search, robust filters and pagination, category-to-business relationships, editorial CMS, ATH AI, admin dashboard, owner claims, automated ingestion, production monitoring and full security/accessibility testing.
+
+National coverage requires ongoing source acquisition, deduplication and verification. The platform does not claim complete coverage.
